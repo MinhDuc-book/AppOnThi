@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn thi Mạng không dây — INT3303 (UET)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <div class="brand" id="goHome" title="Về trang tổng quan">
+          <span class="brand-badge">INT3303</span>
+          <span>Ôn thi Mạng không dây</span>
+        </div>
+        <nav class="nav-pills" role="tablist">
+          <button class="nav-pill active" data-view="hub">Tổng quan</button>
+          <button class="nav-pill" data-view="mcq">Trắc nghiệm</button>
+          <button class="nav-pill" data-view="essay">Tự luận (AI Gemini)</button>
+        </nav>
+      </div>
+      <div class="tool-bar">
+        <button class="tool-btn" id="btnTheory">📘 Lý thuyết</button>
+        <button class="tool-btn" id="btnFormula">📐 Công thức</button>
+        <button class="tool-btn" id="btnApi">
+          <span class="api-dot" id="apiDot"></span>
+          <span>Gemini API</span>
+        </button>
+        <button class="tool-btn" id="btnTheme" title="Đổi giao diện Sáng / Tối">🌗</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: HUB / TỔNG QUAN -->
+    <section id="view-hub" class="view active">
+      <h1>Ôn thi cuối kỳ Mạng không dây (INT3303)</h1>
+      <p class="sub">Bám sát đề cương Khoa CNTT (UET) mục 1a–3c: trắc nghiệm hiểu bản chất, tự luận đảo góc hỏi chấm bằng Gemini API (hoặc tự chấm theo rubric), kèm tra cứu nhanh Lý thuyết &amp; Công thức.</p>
+
+      <div class="stats-row" id="hubStats"></div>
+
+      <div class="hub-grid">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h2 style="margin:0;">Tiến độ theo mục đề cương (1a – 3c)</h2>
+            <button class="btn btn-sm btn-danger" id="btnResetProgress">Đặt lại tiến độ</button>
+          </div>
+          <div class="topic-list" id="topicProgressList"></div>
+        </div>
+
+        <div class="action-stack">
+          <button class="action-card" id="quickMcq">
+            <div class="action-card-head">
+              <span class="action-title">Luyện Trắc nghiệm</span>
+              <span class="pill-tag" id="badgeMcqCount">50 câu</span>
+            </div>
+            <div class="muted">Lọc theo mục 1a–3c, gợi ý 2 bước, giải thích chi tiết chỉ rõ bẫy hay sai và lưu sổ câu sai để làm lại.</div>
+          </button>
+
+          <button class="action-card" id="quickWrongMcq">
+            <div class="action-card-head">
+              <span class="action-title">Làm lại sổ câu sai</span>
+              <span class="pill-tag red" id="badgeWrongCount">0 câu sai</span>
+            </div>
+            <div class="muted">Ôn xoáy đúng những câu trắc nghiệm bạn từng làm nhầm cho đến khi trả lời đúng hoàn toàn.</div>
+          </button>
+
+          <button class="action-card" id="quickEssay">
+            <div class="action-card-head">
+              <span class="action-title">Luyện Tự luận (Chấm AI Gemini)</span>
+              <span class="pill-tag orange" id="badgeEssayCount">24 câu mới</span>
+            </div>
+            <div class="muted">Các câu hỏi đảo góc hỏi, tình huống thực tế &amp; phản biện. Chấm điểm chi tiết từng ý bằng Gemini API hoặc tự chấm theo rubric.</div>
+          </button>
+
+          <button class="action-card" id="quickMockExam">
+            <div class="action-card-head">
+              <span class="action-title">Đề thi thử tự luận (75 phút · 3 câu)</span>
+              <span class="pill-tag green">Mô phỏng UET</span>
+            </div>
+            <div class="muted">Tự động bốc ngẫu nhiên 1 đề chuẩn cấu trúc UET (Câu 1: Truyền thông 3đ · Câu 2: WiFi 3đ · Câu 3: Di động 4đ) có đồng hồ đếm ngược.</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TRẮC NGHIỆM -->
+    <section id="view-mcq" class="view">
+      <h1>Luyện tập Trắc nghiệm</h1>
+      <p class="sub">Tập trung kiểm tra hiểu cơ chế, so sánh đánh đổi và nhận diện bẫy công thức (không đánh đố tính toán nặng).</p>
+
+      <div class="card config-bar" id="mcqConfigCard">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+            <strong>Chọn mục kiến thức:</strong>
+            <div class="inline-row">
+              <button class="btn btn-sm" id="mcqSelectAll">Chọn tất cả</button>
+              <button class="btn btn-sm" id="mcqSelectNone">Bỏ chọn</button>
+            </div>
+          </div>
+          <div class="chip-group" id="mcqTopicChips"></div>
+        </div>
+
+        <div class="inline-row" style="justify-content:space-between;">
+          <div class="inline-row">
+            <label for="mcqCountSelect"><strong>Số câu:</strong></label>
+            <select id="mcqCountSelect">
+              <option value="5">5 câu</option>
+              <option value="10" selected>10 câu</option>
+              <option value="20">20 câu</option>
+              <option value="50">Tất cả phù hợp</option>
+            </select>
+
+            <label class="chip" style="margin-left:4px;">
+              <input type="checkbox" id="mcqPrioritizeWeak" checked />
+              <span>Ưu tiên câu chưa làm / hay sai</span>
+            </label>
+          </div>
+
+          <div class="inline-row">
+            <button class="btn btn-danger" id="btnStartWrongQuiz" style="display:none;">Làm sổ câu sai</button>
+            <button class="btn btn-primary" id="btnStartMcq">Bắt đầu làm bài</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="mcqResultSummary"></div>
+      <div id="mcqQuizArea"></div>
+
+      <div class="sticky-bottom" id="mcqStickyBar" style="display:none;">
+        <div>
+          <strong id="mcqProgressText">Đã chọn 0 / 0 câu</strong>
+          <span class="muted" id="mcqStatusHint" style="margin-left:8px;"></span>
+        </div>
+        <div class="inline-row">
+          <button class="btn" id="btnMcqNewSet">Đổi đề mới</button>
+          <button class="btn btn-primary" id="btnSubmitMcq">Nộp bài &amp; Chấm điểm</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: TỰ LUẬN -->
+    <section id="view-essay" class="view">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h1>Luyện Tự luận &amp; Chấm điểm AI Gemini</h1>
+          <p class="sub">Các câu hỏi được đảo góc hỏi, đặt tình huống thực tế và phản biện để luyện tư duy phân tích giống đề UET.</p>
+        </div>
+        <div class="inline-row">
+          <button class="btn" id="btnModePractice">Luyện từng câu</button>
+          <button class="btn btn-accent" id="btnModeMock">Đề thi thử 75 phút (3 câu)</button>
+        </div>
+      </div>
+
+      <!-- Mock exam timer bar -->
+      <div class="timer-bar" id="mockTimerBar" style="display:none;">
+        <div class="inline-row">
+          <strong>Chế độ Đề thi thử UET (10 điểm):</strong>
+          <span class="timer-clock" id="mockTimerClock">75:00</span>
+          <label class="chip">
+            <input type="checkbox" id="chkLockHints" />
+            <span>Khóa gợi ý &amp; đáp án</span>
+          </label>
+        </div>
+        <div class="inline-row">
+          <button class="btn btn-sm" id="btnToggleTimer">Tạm dừng</button>
+          <button class="btn btn-sm" id="btnNewMock">Đề thi thử khác</button>
+          <button class="btn btn-sm btn-primary" id="btnGradeAllMock">✨ Chấm cả 3 câu bằng Gemini</button>
+        </div>
+      </div>
+
+      <!-- Single practice filter bar -->
+      <div class="card" id="essayFilterBar" style="margin-bottom:14px;padding:12px 16px;">
+        <div class="inline-row" style="justify-content:space-between;">
+          <div class="inline-row">
+            <label for="essayTopicFilter"><strong>Lọc mục:</strong></label>
+            <select id="essayTopicFilter"></select>
+            <button class="btn btn-sm" id="btnRandomEssay">🎲 Bốc ngẫu nhiên</button>
+          </div>
+          <div class="inline-row">
+            <button class="btn btn-sm btn-primary" id="btnGenAiEssay">✨ Sinh câu hỏi đảo góc mới (Gemini)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="essay-layout" id="essayPracticeLayout">
+        <div class="essay-sidebar" id="essayList"></div>
+        <div id="essayWorkspace"></div>
+      </div>
+
+      <div id="mockExamWorkspace" style="display:none;"></div>
+    </section>
+  </main>
+
+  <!-- FLOATING PANEL 1: LÝ THUYẾT -->
+  <aside class="pop" id="popTheory" aria-label="Tra cứu lý thuyết nhanh">
+    <div class="pop-head">
+      <span>📘 Tra cứu Lý thuyết nhanh (INT3303)</span>
+      <button class="btn btn-sm" data-close="popTheory">Đóng ✕</button>
+    </div>
+    <div class="pop-tools">
+      <input type="text" id="theorySearch" placeholder="Tìm khái niệm (VD: OFDM, RTS/CTS, Ping-pong, Slicing...)" />
+      <select id="theoryFilter"></select>
+    </div>
+    <div class="pop-body" id="theoryBody"></div>
+  </aside>
+
+  <!-- FLOATING PANEL 2: CÔNG THỨC -->
+  <aside class="pop" id="popFormula" aria-label="Tra cứu công thức nhanh">
+    <div class="pop-head">
+      <span>📐 Bảng Công thức &amp; Bẫy hay sai</span>
+      <button class="btn btn-sm" data-close="popFormula">Đóng ✕</button>
+    </div>
+    <div class="pop-tools">
+      <input type="text" id="formulaSearch" placeholder="Tìm công thức (VD: Shannon, Friis, dBm, Erlang, MIMO...)" />
+    </div>
+    <div class="pop-body" id="formulaBody"></div>
+  </aside>
+
+  <!-- FLOATING PANEL 3: CẤU HÌNH GEMINI API -->
+  <aside class="pop right" id="popApi" aria-label="Cấu hình Gemini API">
+    <div class="pop-head">
+      <span>🔑 Cấu hình Google Gemini API</span>
+      <button class="btn btn-sm" data-close="popApi">Đóng ✕</button>
+    </div>
+    <div class="pop-body">
+      <div class="callout hint" style="margin-top:0;margin-bottom:12px;">
+        <strong>Quyền riêng tư:</strong> API Key chỉ lưu cục bộ trong <code>localStorage</code> trên trình duyệt của bạn và gọi trực tiếp tới <code>generativelanguage.googleapis.com</code>, không qua bất kỳ máy chủ trung gian nào.
+      </div>
+
+      <label for="apiKeyInput" style="display:block;font-weight:600;margin-bottom:4px;">Gemini API Key:</label>
+      <div class="inline-row" style="margin-bottom:12px;">
+        <input type="password" id="apiKeyInput" placeholder="AIza..." style="flex:1;" />
+        <button class="btn btn-sm" id="btnToggleKeyVis">Hiện</button>
+      </div>
+
+      <label for="apiModelSelect" style="display:block;font-weight:600;margin-bottom:4px;">Model Gemini chấm bài:</label>
+      <select id="apiModelSelect" style="width:100%;margin-bottom:8px;">
+        <option value="gemini-3.8-flash">gemini-3.8-flash (Khuyên dùng — nhanh &amp; chuẩn)</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Siêu nhanh, tiết kiệm quota)</option>
+        <option value="gemini-4-argon">gemini-4-argon (Phân tích sâu nhất)</option>
+        <option value="custom">Tự nhập tên model khác...</option>
+      </select>
+      <input type="text" id="apiCustomModel" placeholder="Nhập chính xác model ID..." style="width:100%;margin-bottom:12px;display:none;" />
+
+      <div class="inline-row" style="justify-content:space-between;margin-bottom:10px;">
+        <div class="inline-row">
+          <button class="btn btn-primary btn-sm" id="btnSaveApi">Lưu cấu hình</button>
+          <button class="btn btn-sm" id="btnTestApi">Kiểm tra kết nối</button>
+        </div>
+        <button class="btn btn-sm btn-danger" id="btnClearApi">Xóa Key</button>
+      </div>
+
+      <div id="apiTestResult" class="muted"></div>
+
+      <hr class="divider" />
+      <div class="muted" style="font-size:12.5px;">
+        Lấy API Key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--c1);">Google AI Studio</a>. Nếu chưa có Key, bạn vẫn có thể làm tự luận và <strong>tự chấm điểm theo từng ý Rubric</strong>.
+      </div>
+    </div>
+  </aside>
+
+  <script src="data_ref.js"></script>
+  <script src="data_mcq.js"></script>
+  <script src="data_essay.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
